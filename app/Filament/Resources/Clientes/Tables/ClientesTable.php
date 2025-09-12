@@ -24,6 +24,7 @@ class ClientesTable
                     ->searchable(),
                 ImageColumn::make('logo')
                     ->size(50)
+                    ->disk('public')
                     ->label('logo'),
                 TextColumn::make('etiquetas')
                     ->searchable(),

@@ -3,8 +3,7 @@
 namespace App\Filament\Resources\Clientes\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
-
-use Filament\Tables\Columns\ImageColumn;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Schemas\Schema;
 
 class ClienteInfolist
@@ -16,9 +15,9 @@ class ClienteInfolist
                 TextEntry::make('nombre'),
                 TextEntry::make('no_proveedor'),
                 TextEntry::make('comprador'),
-                ImageColumn::make('logo')
-                    ->size(50)
-                    ->label('Nombre'),
+                ImageEntry::make('logo')
+                    ->disk('public')
+                    ->label('logo'),
                 TextEntry::make('etiquetas'),
                 TextEntry::make('created_at')
                     ->dateTime(),
