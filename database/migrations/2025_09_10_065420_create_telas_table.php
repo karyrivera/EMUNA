@@ -22,7 +22,7 @@ return new class extends Migration
                 ->nullable()
                 ->constrained()
                 ->nullOnDelete()
-                ->references('id')->on('proveedores');;
+                ->references('id')->on('proveedores');
             $table->string('peso')->nullable();
             $table->string('rendimiento')->nullable();
             $table->timestamps();
