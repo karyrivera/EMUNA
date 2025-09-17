@@ -8,7 +8,7 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateTipoProceso extends CreateRecord
 {
     protected static string $resource = TipoProcesoResource::class;
-     protected function getRedirectUrl(): string
+    protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');
     }
