@@ -24,7 +24,9 @@ class MaquileroResource extends Resource
     protected static ?string $navigationLabel = 'Maquileros';
     protected static ?string $modelLabel = 'Maquilero';
     protected static ?string $pluralModelLabel = 'Maquileros';
-    protected static string | BackedEnum | null $navigationIcon = 'cog-6-tooth';
+    //protected static string | BackedEnum | null $navigationIcon = 'cog';
+    //protected static string | BackedEnum | null $navigationIcon = 'home-modern';
+       protected static string|BackedEnum|null $navigationIcon = Heroicon::HomeModern;
     protected static string | UnitEnum | null $navigationGroup = 'Catalogos';
 
     protected static ?string $recordTitleAttribute = 'Maquilero';
