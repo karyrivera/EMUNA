@@ -43,7 +43,12 @@ class MaquilerosTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                ->slideOver()
+                ->icon('heroicon-o-pencil-square')
+                ->iconButton()
+                ->size('md')
+                ->color('primary'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
