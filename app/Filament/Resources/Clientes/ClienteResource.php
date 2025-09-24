@@ -56,7 +56,7 @@ class ClienteResource extends Resource
             'index' => ListClientes::route('/'),
             'create' => CreateCliente::route('/create'),
             'view' => ViewCliente::route('/{record}'),
-            'edit' => EditCliente::route('/{record}/edit'),
+            //'edit' => EditCliente::route('/{record}/edit'),
         ];
     }
 }

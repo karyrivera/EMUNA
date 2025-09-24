@@ -58,7 +58,7 @@ class UserResource extends Resource
             'index' => ListUsers::route('/'),
             'create' => CreateUser::route('/create'),
             'view' => ViewUser::route('/{record}'),
-            'edit' => EditUser::route('/{record}/edit'),
+            //'edit' => EditUser::route('/{record}/edit'),
         ];
     }
 }

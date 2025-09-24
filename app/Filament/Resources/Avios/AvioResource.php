@@ -57,7 +57,7 @@ class AvioResource extends Resource
             'index' => ListAvios::route('/'),
             'create' => CreateAvio::route('/create'),
             'view' => ViewAvio::route('/{record}'),
-            'edit' => EditAvio::route('/{record}/edit'),
+           // 'edit' => EditAvio::route('/{record}/edit'),
         ];
     }
 }

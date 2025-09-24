@@ -62,7 +62,7 @@ class ProveedorResource extends Resource
             'index' => ListProveedors::route('/'),
             'create' => CreateProveedor::route('/create'),
             'view' => ViewProveedor::route('/{record}'),
-            'edit' => EditProveedor::route('/{record}/edit'),
+            //'edit' => EditProveedor::route('/{record}/edit'),
         ];
     }
 }

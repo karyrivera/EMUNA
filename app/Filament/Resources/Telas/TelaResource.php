@@ -57,7 +57,7 @@ class TelaResource extends Resource
             'index' => ListTelas::route('/'),
             'create' => CreateTela::route('/create'),
             'view' => ViewTela::route('/{record}'),
-            'edit' => EditTela::route('/{record}/edit'),
+            //'edit' => EditTela::route('/{record}/edit'),
         ];
     }
 }

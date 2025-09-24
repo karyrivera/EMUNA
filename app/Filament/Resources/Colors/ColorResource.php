@@ -57,7 +57,7 @@ class ColorResource extends Resource
             'index' => ListColors::route('/'),
             'create' => CreateColor::route('/create'),
             'view' => ViewColor::route('/{record}'),
-            'edit' => EditColor::route('/{record}/edit'),
+            //'edit' => EditColor::route('/{record}/edit'),
         ];
     }
 }

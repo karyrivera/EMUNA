@@ -56,7 +56,7 @@ class TallaResource extends Resource
             'index' => ListTallas::route('/'),
             'create' => CreateTalla::route('/create'),
             'view' => ViewTalla::route('/{record}'),
-            'edit' => EditTalla::route('/{record}/edit'),
+            //'edit' => EditTalla::route('/{record}/edit'),
         ];
     }
 }

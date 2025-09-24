@@ -59,7 +59,7 @@ class MaquileroResource extends Resource
             'index' => ListMaquileros::route('/'),
             'create' => CreateMaquilero::route('/create'),
             'view' => ViewMaquilero::route('/{record}'),
-            'edit' => EditMaquilero::route('/{record}/edit'),
+            //'edit' => EditMaquilero::route('/{record}/edit'),
         ];
     }
 }

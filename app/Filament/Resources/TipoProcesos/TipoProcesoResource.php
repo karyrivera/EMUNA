@@ -57,7 +57,7 @@ class TipoProcesoResource extends Resource
             'index' => ListTipoProcesos::route('/'),
             'create' => CreateTipoProceso::route('/create'),
             'view' => ViewTipoProceso::route('/{record}'),
-            'edit' => EditTipoProceso::route('/{record}/edit'),
+            //'edit' => EditTipoProceso::route('/{record}/edit'),
         ];
     }
 }
