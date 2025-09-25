@@ -22,7 +22,6 @@ class ModelosTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make()
-                ->slideOver()
                 ->icon('heroicon-o-pencil-square')
                 ->iconButton()
                 ->size('md')

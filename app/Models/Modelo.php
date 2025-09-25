@@ -32,25 +32,26 @@ class Modelo extends Model
     {
         return $this->belongsTo(Cliente::class);
     }
-
-
     public function color():BelongsTo
     {
         return $this->belongsTo(Color::class);
     }
-
+    public function tela():BelongsTo
+    {
+        return $this->belongsTo(Tela::class);
+    }
+    public function talla():BelongsTo
+    {
+        return $this->belongsTo(Talla::class);
+    }
     public function proveedor():BelongsTo
     {
         return $this->belongsTo(Proveedor::class);
     }
 
-    public function tallasModelo():hashMany
+    public function modeloTelaTallas():HasMany
     {
-        return $this->hasMany(TallaModelo::class);
-    }
-    public function telasModelo():hashMany
-    {
-        return $this->hasMany(TelaModelo::class);
+        return $this->hasMany(ModeloTelaTallas::class);
     }
 
 
