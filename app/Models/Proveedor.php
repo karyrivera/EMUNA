@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Proveedor extends Model
 {
-    protected $fillable = ['nombre'];
+    protected $fillable = ['nombre', 'tipo_proveedor'];
 
     protected $table ='proveedores';
     public function telas(): HasMany

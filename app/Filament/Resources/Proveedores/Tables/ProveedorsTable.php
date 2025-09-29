@@ -23,6 +23,10 @@ class ProveedorsTable
                     ->label('Nombre')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('tipo_proveedor')
+                    ->label('Tipo de Proveedor')
+                    ->searchable()
+                    ->sortable(),
             ])
             ->filters([
                 //
