@@ -16,7 +16,8 @@ return new class extends Migration
                 $table->foreignId('tela_id')->nullable()->constrained()->onDelete('cascade')->references('id')->on('telas');
             }
             if (!Schema::hasColumn('modelos_telas_tallas', 'color_id')) {
-                $table->foreignId('color_id')->nullable()->constrained()->onDelete('cascade')->references('id')->on('colors');
+                $table->foreignId('color_id')->nullable()->constrained()
+                ->onDelete('cascade')->references('id')->on('colores');
             }
         });
     }
