@@ -11,7 +11,8 @@ class ModeloTelaTallas extends Pivot
     protected $fillable = [
         'modelo_id',
         'talla_id',
-        'tela_id'
+        'tela_id',
+        'color_id'
     ];
     protected $table = 'modelos_telas_tallas';
 
@@ -26,5 +27,10 @@ class ModeloTelaTallas extends Pivot
      public function talla():BelongsTo
     {
         return $this->belongsTo(Talla::class);
+    }
+    
+    public function color(): BelongsTo
+    {
+        return $this->belongsTo(Color::class);
     }
 }
