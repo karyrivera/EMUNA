@@ -9,6 +9,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Field;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Repeater;
+use App\Models\Color;
+
 
 class ModelosForm
 {
@@ -25,9 +27,13 @@ class ModelosForm
                         TextInput::make('nombre')
                             ->required()
                             ->maxLength(255),
-                        TextInput::make('tipo')
+                        Select::make('tipo')
                             ->required()
-                            ->maxLength(255),
+                            ->options([
+                                'Resurtible' => 'Resurtible',
+                                'Planeacion' => 'Planeación',
+                                'Otb' => 'Otb',
+                            ]),
                         Select::make('cliente_id')
                             ->label('Cliente')
                             ->searchable()
@@ -63,30 +69,38 @@ class ModelosForm
                             ->numeric(),
                         TextInput::make('precio_max_maquila')
                             ->numeric(),
+                        TextInput::make('cantidad_telas')
+                            ->numeric(),    
                 ])->columns(4),
                    
-                Section::make('Informacion del modelo')
-                    ->columnSpan(1)
+                Section::make('Informacion de tallas')
                     ->schema([
-                        Select::make('tela_id')
-                            ->label('Tela')
-                            ->searchable()
-                            ->preload()
-                            ->multiple()
-                            ->relationship('tela', 'nombre'),
-                        Select::make('talla_id')
-                            ->label('Talla')
-                            ->searchable()
-                            ->preload()
-                            ->multiple()
-                            ->relationship('talla', 'nombre'),
-                            
-                    ]) ,  
-                Section::make('Informacion del modelo')
+                        Repeater::make('modeloTelaTallas')
+                            ->relationship()
+                            ->columns(2)
+                            ->extraAttributes([
+                                "wire:poll.visible" => ""
+                            ])
+                            ->schema([
+                                Select::make('tela_id')
+                                    ->label('Tela')
+                                    ->searchable()
+                                    ->preload()
+                                    ->multiple()
+                                    ->relationship('tela', 'nombre'),
+                                Select::make('talla_id')
+                                ->label('Talla')
+                                ->searchable()
+                                ->preload()
+                                ->multiple()
+                                ->relationship('talla', 'nombre'),
+                            ]) ,
+                ])->columns(1),  
+                Section::make('Imágen del modelo')
                     ->columnSpan(1)
                     ->schema([  
                         FileUpload::make('foto')
-                        ->disk('public/modelos')
+                        ->disk('public')
                         ->label('foto')
                         ->visibility('public')
                         ->preserveFilenames()
@@ -95,7 +109,33 @@ class ModelosForm
                         ->required()
                         ->columnSpanFull(),
                     ]) ,
-                    
+                Section::make('Variantes del modelo')
+                    ->columnSpan(2)
+                    ->schema([
+                        Repeater::make('variantes')
+                            ->relationship('variantes')
+                            ->columns(3)
+                            ->schema([
+                                Select::make('tela_id')
+                                    ->label('Tela')
+                                    ->searchable()
+                                    ->preload()
+                                    ->multiple()
+                                    ->relationship('tela', 'nombre'),
+                                Select::make('color_id')
+                                    ->label('Color')
+                                    ->searchable()
+                                    ->preload()
+                                    ->multiple()
+                                    ->relationship('color', 'nombre'),
+                                Select::make('proveedor_id')
+                                    ->label('Proveedor')
+                                    ->searchable()
+                                    ->preload()
+                                    ->relationship('proveedor', 'nombre'),
+                                
+                            ]) ,
+                ])->columns(1),
             ]);
     }
 }

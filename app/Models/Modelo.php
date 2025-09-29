@@ -17,6 +17,7 @@ class Modelo extends Model
         'marca',
         'compradora',
         'molde',
+        'cantidad_telas',
         'descripcion',
         'color_id',
         'proveedor_id',
@@ -50,6 +51,10 @@ class Modelo extends Model
     }
 
     public function modeloTelaTallas():HasMany
+    {
+        return $this->hasMany(ModeloTelaTallas::class);
+    }
+    public function variantes():HasMany
     {
         return $this->hasMany(ModeloTelaTallas::class);
     }
