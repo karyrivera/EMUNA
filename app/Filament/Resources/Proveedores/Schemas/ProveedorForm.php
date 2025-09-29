@@ -15,7 +15,12 @@ class ProveedorForm
                     ->label('Nombre del Proveedor')
                     ->required()
                     ->maxLength(255)
-                    ->placeholder('Proveedor S.A. de C.V.')
+                    ->placeholder('Proveedor S.A. de C.V.'),
+                TextInput::make('tipo_proveedor')
+                    ->label('Tipo de Proveedor')
+                    ->required()
+                    ->maxLength(255)
+                    ->placeholder('Textil, Accesorios, etc.'),
             ]);
     }
 }
