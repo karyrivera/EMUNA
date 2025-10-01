@@ -10,6 +10,8 @@ use Filament\Forms\Components\Field;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Repeater;
 use App\Models\Color;
+use App\Models\Tela;
+use App\Models\Proveedor;
 
 
 class ModelosForm
@@ -70,34 +72,25 @@ class ModelosForm
                         TextInput::make('precio_max_maquila')
                             ->numeric(),
                         TextInput::make('cantidad_telas')
-                            ->numeric(),    
+                            ->numeric()
+                            ->live()
+                            ->minValue(1)
+                            ->afterStateUpdated(function ($state, $set, $get) {
+                                $cantidad = (int) ($state ?: 0);
+                                $items = $get('modeloTelaTallas') ?? [];
+                                $actual = count($items);
+                                if ($cantidad > $actual) {
+                                    for ($i = 0; $i < ($cantidad - $actual); $i++) {
+                                        $items[] = [];
+                                    }
+                                } elseif ($cantidad < $actual) {
+                                    $items = array_slice($items, 0, $cantidad);
+                                }
+                                $set('modeloTelaTallas', $items);
+                            }),
                 ])->columns(4),
-                   
-                Section::make('Informacion de tallas')
-                    ->schema([
-                        Repeater::make('modeloTelaTallas')
-                            ->relationship()
-                            ->columns(2)
-                            ->extraAttributes([
-                                "wire:poll.visible" => ""
-                            ])
-                            ->schema([
-                                Select::make('tela_id')
-                                    ->label('Tela')
-                                    ->searchable()
-                                    ->preload()
-                                    ->multiple()
-                                    ->relationship('tela', 'nombre'),
-                                Select::make('talla_id')
-                                ->label('Talla')
-                                ->searchable()
-                                ->preload()
-                                ->multiple()
-                                ->relationship('talla', 'nombre'),
-                            ]) ,
-                ])->columns(1),  
                 Section::make('Imágen del modelo')
-                    ->columnSpan(1)
+                    ->columnSpan(2)
                     ->schema([  
                         FileUpload::make('foto')
                         ->disk('public')
@@ -108,35 +101,190 @@ class ModelosForm
                         ->acceptedFileTypes(['image/*'])
                         ->required()
                         ->columnSpanFull(),
-                    ]) ,
-                Section::make('Variantes del modelo')
-                    ->columnSpan(2)
+                ]) ,
+                Section::make('Informacion de tallas')
+                 ->columnSpan(2)
                     ->schema([
-                        Repeater::make('variantes')
-                            ->relationship('variantes')
+                        Repeater::make('modeloTelaTallas')
+                            ->relationship()
                             ->columns(3)
+                            ->cloneable()
+
+                            ->reorderable(false)
+                            ->addable(false)
                             ->schema([
                                 Select::make('tela_id')
                                     ->label('Tela')
                                     ->searchable()
                                     ->preload()
                                     ->multiple()
-                                    ->relationship('tela', 'nombre'),
-                                Select::make('color_id')
-                                    ->label('Color')
+                                    ->relationship('tela', 'nombre')
+                                    ->columnSpan(1),
+                                Select::make('talla_id')
+                                    ->label('Talla')
                                     ->searchable()
                                     ->preload()
                                     ->multiple()
-                                    ->relationship('color', 'nombre'),
-                                Select::make('proveedor_id')
-                                    ->label('Proveedor')
-                                    ->searchable()
-                                    ->preload()
-                                    ->relationship('proveedor', 'nombre'),
-                                
+                                    ->relationship('talla', 'nombre')
+                                    ->columnSpan(1),
                             ]) ,
-                ])->columns(1),
-            ]);
+                ])->columns(1),  
+               
+                Section::make('Variantes del modelo')
+                    ->columnSpan(2)
+                    ->extraAttributes(['class' => 'text-xs'])
+                    ->schema([
+                        Repeater::make('variantes')
+                            ->relationship('variantes')
+                            ->defaultItems(1)
+                            ->itemLabel(fn ($state, $uuid, $index) => 'Variante ' . ($index + 1))
+                            ->live()
+                            ->schema([
+                                        Repeater::make('telas')
+                                            ->relationship('telas')
+                                            ->columns(8)
+                                            ->defaultItems(3)
+                                            ->itemLabel(fn ($state, $uuid, $index) => ['Tela A','Tela B','Tela C'][$index] ?? 'Tela')
+                                            ->schema([
+                                        Select::make('tela_id')
+                                            ->label('Tipo de tela')
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->options(fn () => \App\Models\Tela::query()->orderBy('nombre')->pluck('nombre', 'id')->toArray())
+                                            ->live()
+                                            ->afterStateUpdated(function ($state, $set) {
+                                                if (!$state) {
+                                                    $set('nombre_tela', null);
+                                                    $set('color_id', null);
+                                                    $set('proveedor_id', null);
+                                                    $set('ancho', null);
+                                                    $set('composicion', null);
+                                                    $set('rendimiento', null);
+                                                    return;
+                                                }
+                                                $tela = \App\Models\Tela::find($state);
+                                                if (!$tela) {
+                                                    return;
+                                                }
+                                                $set('nombre_tela', $tela->nombre);
+                                                $set('color_id', $tela->color_id);
+                                                $set('proveedor_id', $tela->proveedor_id);
+                                                $set('ancho', $tela->ancho);
+                                                $set('composicion', $tela->composicion);
+                                                $set('rendimiento', $tela->rendimiento);
+                                            })
+                                            ->extraAttributes(['class' => 'text-xs']),
+                                        TextInput::make('nombre_tela')
+                                            ->label('Nombre de tela')
+                                            ->disabled()
+                                            ->dehydrated(true)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        Select::make('color_id')
+                                            ->label('Color')
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->options(function ($get) {
+                                                $telaId = $get('tela_id');
+                                                if (!$telaId) {
+                                                    return \App\Models\Color::query()->orderBy('nombre')->pluck('nombre', 'id')->toArray();
+                                                }
+                                                $tela = \App\Models\Tela::find($telaId);
+                                                if (!$tela || !$tela->color_id) {
+                                                    return [];
+                                                }
+                                                $color = \App\Models\Color::find($tela->color_id);
+                                                return $color ? [$color->id => $color->nombre] : [];
+                                            })
+                                            ->native(false)
+                                            ->extraAttributes(['class' => 'text-xs']),
+                                        Select::make('proveedor_id')
+                                            ->label('Proveedor')
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->options(function ($get) {
+                                                $telaId = $get('tela_id');
+                                                if (!$telaId) {
+                                                    return \App\Models\Proveedor::query()->orderBy('nombre')->pluck('nombre', 'id')->toArray();
+                                                }
+                                                $tela = \App\Models\Tela::find($telaId);
+                                                if (!$tela || !$tela->proveedor_id) {
+                                                    return [];
+                                                }
+                                                $prov = \App\Models\Proveedor::find($tela->proveedor_id);
+                                                return $prov ? [$prov->id => $prov->nombre] : [];
+                                            })
+                                            ->native(false)
+                                            ->extraAttributes(['class' => 'text-xs']),
+                                        TextInput::make('consumo')
+                                            ->label('Consumo (mts)')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->required()
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function ($get, $set) {
+                                                $precio = (float) ($get('precio') ?? 0);
+                                                $consumo = (float) ($get('consumo') ?? 0);
+                                                $set('subtotal', $precio * $consumo);
+                                            })
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('aprovechamiento')
+                                            ->label('Aprovechamiento')
+                                            ->maxLength(255)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('ancho')
+                                            ->label('Ancho teórico')
+                                            ->disabled()
+                                            ->dehydrated(true)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('tolerancia')
+                                            ->label('Tolerancia')
+                                            ->maxLength(255)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('medida')
+                                            ->label('Unidad de medida')
+                                            ->maxLength(50)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('rendimiento')
+                                            ->label('Rendimiento')
+                                            ->disabled()
+                                            ->dehydrated(true)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('composicion')
+                                            ->label('Composición')
+                                            ->disabled()
+                                            ->dehydrated(true)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('precio')
+                                            ->label('Precio')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->required()
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function ($get, $set) {
+                                                $precio = (float) ($get('precio') ?? 0);
+                                                $consumo = (float) ($get('consumo') ?? 0);
+                                                $set('subtotal', $precio * $consumo);
+                                            })
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('subtotal')
+                                            ->label('Subtotal')
+                                            ->disabled()
+                                            ->dehydrated(true)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                        TextInput::make('materia_prima')
+                                            ->label('Materia prima necesaria')
+                                            ->maxLength(255)
+                                            ->extraInputAttributes(['class' => 'text-xs']),
+                                            ]),
+                                      
+                            ]),
+                    ]),
+            ])
+            ->columns(1);
+
     }
 }
 
