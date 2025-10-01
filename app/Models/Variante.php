@@ -4,27 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 class Variante extends Model
 {
     protected $fillable = [
         'modelo_id',
-        'tela_id',
-        'color_id',
-        'proveedor_id',
-        'tipo_tela',
-        'nombre_tela',
-        'consumo',
-        'aprovechamiento',
-        'ancho',
-        'tolerancia',
-        'medida',
-        'rendimiento',
-        'composicion',
-        'precio',
-        'subtotal',
-        'materia_prima',
+        // Los campos específicos de telas ahora viven en VarianteTela
     ];
     protected $table = 'variantes';
 
@@ -43,5 +30,10 @@ class Variante extends Model
     public function proveedor(): BelongsTo
     {
         return $this->belongsTo(Proveedor::class);
+    }
+
+    public function telas(): HasMany
+    {
+        return $this->hasMany(VarianteTela::class);
     }
 }

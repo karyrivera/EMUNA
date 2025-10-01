@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Variante;
 
 
 class Modelo extends Model
@@ -56,7 +57,7 @@ class Modelo extends Model
     }
     public function variantes():HasMany
     {
-        return $this->hasMany(ModeloTelaTallas::class);
+        return $this->hasMany(Variante::class);
     }
 
 
